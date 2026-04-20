@@ -1,6 +1,6 @@
 {
   "name": "justenough",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A lightweight task runtime plugin for Claude Code — auto-drives tasks with persistent state, checkpoints, multi-task switching, and complexity-adaptive workflows",
   "author": {
     "name": "JustEnough Team"

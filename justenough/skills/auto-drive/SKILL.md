@@ -27,6 +27,7 @@ When initializing a task via `/justenough:init`, automatically detect the mode:
 | Cross-component/cross-module | +1 |
 | May span sessions | +1 |
 | Involves migration/architecture refactor | +1 |
+| Requires structural reasoning (algorithm design, system design) | +1 |
 
 **Scoring**: 0-1 → `light`, 2-3 → `standard`, 4+ → `deep`. When uncertain, default to `standard`.
 
@@ -34,10 +35,11 @@ When initializing a task via `/justenough:init`, automatically detect the mode:
 
 | Behavior | light | standard | deep |
 |----------|-------|----------|------|
-| Stage flow | clarify→execute→done | All 5 stages | All 5 stages |
+| Stage flow | clarify→execute→done | clarify→plan→execute→verify→done | PES Loop (Plan→Execute→Summarize→Loop) |
 | Plan review | None (execute directly) | User confirms then execute | User confirms + step-by-step review |
-| Auto checkpoint | Stage transitions only | Stage transitions + key steps | Stage transitions + every step |
+| Auto checkpoint | Stage transitions only | Stage transitions + key steps | Every PES cycle |
 | Verification | Simple check | Verification checklist | Strict verification gate |
+| Reasoning | Single pass | Multi-pass | PES structured reflection |
 
 **light mode shortcut**: In light mode, skip the `plan` and `verify` stages entirely. Go clarify→execute→done. Only checkpoint when transitioning between stages.
 
@@ -56,6 +58,87 @@ After activation, auto-drive runs this loop:
 5. If milestone reached → auto-checkpoint (see Milestone Rules)
 6. If stage complete → advance stage (see Stage Progression)
 7. Go to step 2
+```
+
+## Deep Mode: PES Thinking Paradigm
+
+In deep mode, JustEnough adopts LoongFlow's **PES (Plan-Execute-Summarize)** thinking paradigm for structured reasoning on complex tasks.
+
+### PES Stages
+
+**Plan Stage**:
+- Understand the task, constraints, and success criteria
+- Review relevant experience from previous checkpoints (if any)
+- Design a clear, high-quality execution plan
+- Present plan to user for confirmation if major decisions involved
+- If multiple approaches with major trade-offs → ask user
+
+**Execute Stage**:
+- Execute the plan in structured steps
+- Verify intermediate results before proceeding
+- Avoid low-value or redundant trials
+- Auto-checkpoint at key milestones
+- If unexpected complexity discovered → return to Plan
+
+**Summarize Stage**:
+- Reflect on successes and failures
+- Extract reusable insights
+- Consolidate experience into structured memory
+- Update checkpoint with learned lessons
+- If task not complete → loop back to Plan
+
+### PES Decision Points
+
+| Situation | Ask User? | Why |
+|-----------|-----------|-----|
+| Goal unclear | YES | Wrong direction = total loss |
+| Multiple approaches with major trade-offs | YES | Architecture decisions belong to user |
+| Unexpected complexity in Execute | YES | Need to re-plan |
+| Verification failure | YES | User decides fix vs accept |
+| PES cycle complete, task not done | NO | Auto-loop to next cycle |
+| All other situations | NO | Auto-drive maintains momentum |
+
+### PES in Practice
+
+Example: Architecture refactoring task
+
+```
+Task: /justenough:init 重构单体应用为微服务架构
+
+PES Cycle 1:
+  Plan:
+    - 分析当前架构组件
+    - 设计服务拆分边界
+    - 规划迁移顺序
+    - 用户确认方案
+
+  Execute:
+    - 提取第一个服务
+    - 验证服务独立运行
+    - 设置服务间通信
+
+  Summarize:
+    - 记录拆分经验
+    - 发现 API 版本管理问题需要处理
+    - 更新 checkpoint
+
+PES Cycle 2:
+  Plan:
+    - 处理 API 版本管理
+    - 继续提取下一个服务
+    - 用户确认
+
+  Execute:
+    - 实现 API 版本策略
+    - 提取服务 B
+    - ...
+
+  Summarize:
+    - 经验积累
+    - 准备下一轮
+
+→ Loop until all services extracted and verified
+→ done
 ```
 
 ## Stage Auto-Progression Rules
@@ -88,7 +171,7 @@ Auto-checkpoint at these milestones (no user action needed):
 
 - **Stage transitions** (all modes)
 - **Key step completion** in standard mode (e.g., "API design complete", "database schema finalized")
-- **Every step** in deep mode
+- **Every PES cycle** in deep mode
 - **Before any risky operation** (e.g., large refactoring, migration)
 
 To auto-checkpoint:
@@ -142,12 +225,11 @@ If context is compacted or session is interrupted:
 2. The AUTO-DRIVE directive tells Claude to proceed with `next_action`
 3. Only use `/justenough:resume` for full context rebuild when needed
 
-## Migration from v0.1
+## Migration from v0.2
 
-If `.just-enough/` has `task_state.json` but no `state.json`:
-1. Read `task_state.json` + `stage_state.json`
-2. Merge into `state.json` with the new schema
+If `.just-enough/` has old state schema:
+1. Read existing state
+2. Preserve all checkpoint history
 3. Mode mapping: complex→standard, verification→deep, environment→standard
-4. Copy stage_state fields into `stages` object
-5. Mark `version: "0.2"`
-6. Old files are preserved but all subsequent operations use `state.json`
+4. Mark `version: "0.3"`
+5. All subsequent operations use the new schema with PES support
