@@ -1,0 +1,24 @@
+# JustEnough Runtime - do NOT commit task state
+.just-enough/
+
+# Claude Code local config
+.claude/
+
+# Baidu internal config
+.baidu-cc/
+
+# Build artifacts
+dist/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Logs
+*.log

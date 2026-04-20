@@ -1,0 +1,137 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "JustEnoughState",
+  "description": "Unified state for a JustEnough task (v0.2)",
+  "type": "object",
+  "required": ["version", "task_id", "title", "mode", "status", "current_stage", "goal", "stages", "next_action", "created_at", "updated_at"],
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "0.2",
+      "description": "Schema version for migration detection"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^ts-\\d+$",
+      "description": "Unique task identifier"
+    },
+    "title": {
+      "type": "string",
+      "description": "Task title"
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["light", "standard", "deep"],
+      "description": "Complexity mode: light (simple), standard (moderate), deep (complex)"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["active", "paused", "completed", "cancelled"],
+      "description": "Task status"
+    },
+    "current_stage": {
+      "type": "string",
+      "enum": ["clarify", "plan", "execute", "verify", "done"],
+      "description": "Current stage in the task lifecycle"
+    },
+    "goal": {
+      "type": "string",
+      "description": "Task goal description"
+    },
+    "constraints": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of constraints"
+    },
+    "verification": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["requirement", "status"],
+        "properties": {
+          "requirement": { "type": "string" },
+          "status": { "type": "string", "enum": ["pending", "passed", "failed"] }
+        },
+        "additionalProperties": false
+      },
+      "description": "Structured verification requirements"
+    },
+    "stages": {
+      "type": "object",
+      "properties": {
+        "clarify": {
+          "type": "object",
+          "required": ["completed", "pending", "summary"],
+          "properties": {
+            "completed": { "type": "array", "items": { "type": "string" } },
+            "pending": { "type": "array", "items": { "type": "string" } },
+            "summary": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "plan": {
+          "type": "object",
+          "required": ["completed", "pending", "summary"],
+          "properties": {
+            "completed": { "type": "array", "items": { "type": "string" } },
+            "pending": { "type": "array", "items": { "type": "string" } },
+            "summary": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "execute": {
+          "type": "object",
+          "required": ["completed", "pending", "summary"],
+          "properties": {
+            "completed": { "type": "array", "items": { "type": "string" } },
+            "pending": { "type": "array", "items": { "type": "string" } },
+            "summary": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "verify": {
+          "type": "object",
+          "required": ["completed", "pending", "summary"],
+          "properties": {
+            "completed": { "type": "array", "items": { "type": "string" } },
+            "pending": { "type": "array", "items": { "type": "string" } },
+            "summary": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "done": {
+          "type": "object",
+          "required": ["completed", "pending", "summary"],
+          "properties": {
+            "completed": { "type": "array", "items": { "type": "string" } },
+            "pending": { "type": "array", "items": { "type": "string" } },
+            "summary": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": ["clarify", "plan", "execute", "verify", "done"],
+      "additionalProperties": false,
+      "description": "Per-stage progress tracking (folded from stage_state)"
+    },
+    "next_action": {
+      "type": "string",
+      "description": "Immediate next action to take"
+    },
+    "last_checkpoint": {
+      "type": "string",
+      "description": "ID of the last checkpoint (empty string if none)"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation timestamp (ISO-8601)"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last update timestamp (ISO-8601)"
+    }
+  },
+  "additionalProperties": false
+}

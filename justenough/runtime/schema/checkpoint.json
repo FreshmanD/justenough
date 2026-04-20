@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Checkpoint",
+  "description": "A recoverable checkpoint in a JustEnough task (v0.2)",
+  "type": "object",
+  "required": ["checkpoint_id", "task_id", "stage", "summary", "next_action", "timestamp"],
+  "properties": {
+    "checkpoint_id": {
+      "type": "string",
+      "pattern": "^cp-\\d+$",
+      "description": "Unique checkpoint identifier"
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^ts-\\d+$",
+      "description": "Associated task ID"
+    },
+    "stage": {
+      "type": "string",
+      "enum": ["clarify", "plan", "execute", "verify", "done"],
+      "description": "Stage when checkpoint was created"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Complete progress summary up to this point"
+    },
+    "next_action": {
+      "type": "string",
+      "description": "What to do next after resuming from this checkpoint"
+    },
+    "verification": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["requirement", "status"],
+        "properties": {
+          "requirement": { "type": "string" },
+          "status": { "type": "string", "enum": ["pending", "passed", "failed"] }
+        },
+        "additionalProperties": false
+      },
+      "description": "Verification snapshot at checkpoint time"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Checkpoint creation timestamp (ISO-8601)"
+    }
+  },
+  "additionalProperties": false
+}

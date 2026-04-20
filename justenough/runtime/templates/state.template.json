@@ -1,0 +1,22 @@
+{
+  "version": "0.2",
+  "task_id": "ts-PLACEHOLDER",
+  "title": "",
+  "mode": "standard",
+  "status": "active",
+  "current_stage": "clarify",
+  "goal": "",
+  "constraints": [],
+  "verification": [],
+  "stages": {
+    "clarify": { "completed": [], "pending": [], "summary": "" },
+    "plan":    { "completed": [], "pending": [], "summary": "" },
+    "execute": { "completed": [], "pending": [], "summary": "" },
+    "verify":  { "completed": [], "pending": [], "summary": "" },
+    "done":    { "completed": [], "pending": [], "summary": "" }
+  },
+  "next_action": "",
+  "last_checkpoint": "",
+  "created_at": "PLACEHOLDER",
+  "updated_at": "PLACEHOLDER"
+}
